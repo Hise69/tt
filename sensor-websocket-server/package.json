@@ -1,0 +1,27 @@
+{
+  "name": "sensor-websocket-server",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["sensor", "monitoring", "dashboard", "websocket", "iot"],
+  "author": "",
+  "license": "ISC",
+  "description": "Real-time sensor monitoring dashboard with WebSocket support and MySQL database",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "fs": "^0.0.1-security",
+    "https": "^1.0.0",
+    "mysql2": "^3.13.0",
+    "ws": "^8.18.1"
+  }
+}

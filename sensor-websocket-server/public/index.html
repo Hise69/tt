@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sensor Data Dashboard</title>
+  <!-- Include Chart.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Link to external CSS file -->
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <style>
+    
+    .nav-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        order: -1; /* Move to top row */
+        margin-left: auto; /* Push to right */
+    }
+
+    .nav-button {
+        padding: 10px 20px;
+        background-color: #487695d4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        text-decoration: none;
+        transition: background-color 0.2s;
+        white-space: nowrap;
+    }
+
+    .nav-button:hover {
+        background-color: #1557b0;
+    }
+
+    .nav-button.logout {
+        background-color: #487695d4;
+    }
+
+    .nav-button.logout:hover {
+        background-color: #bb2d3b;
+    }
+    header { display: flex; flex-wrap: wrap; align-items: flex-start; }
+    header > h1, header > .subtitle, header > .connection-status { width: 100%; }
+    .dashboard { display: flex; flex-wrap: wrap; gap: 16px; }
+    .chart-card { min-width: 260px; flex: 1 1 320px; }
+    .chart-container { height: 240px; }
+    @media (max-width: 600px) {
+      header { padding-top: 0; }
+      .nav-buttons { justify-content: flex-end; }
+      .nav-button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Sensor Data Dashboard</h1>
+      <p class="subtitle">Real-time monitoring of environmental conditions</p>
+      <div class="connection-status">
+        <span class="status-indicator"></span>
+        <span id="connection-text">Connected</span>
+      </div>
+      <div class="nav-buttons">
+        <a href="/admin.html" class="nav-button">View All Data</a>
+        <button onclick="handleLogout()" class="nav-button logout">Logout</button>
+      </div>
+    </header>
+
+    <!-- Warning banner -->
+    <div id="warning"></div>
+    
+    <div class="dashboard">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">MQ2 Gas Sensor</div>
+          <div class="sensor-value" id="mq2-value">--</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="mq2Chart"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">MQ135 Vape Smoke</div>
+          <div class="sensor-value" id="mq135-value">--</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="mq135Chart"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Temperature</div>
+          <div class="sensor-value" id="temperature-value">--°C</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="temperatureChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Flame Detector</div>
+          <div class="sensor-value" id="flame-value">--</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="flameChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+   
+    </footer>
+  </div>
+
+  <!-- Include external JavaScript file -->
+  <script src="script.js"></script>
+  <script>
+    // Check authentication on page load
+    window.onload = async function() {
+        try {
+            const response = await fetch('/api/check-auth');
+            const data = await response.json();
+            if (!data.authenticated) {
+                window.location.replace('/login.html');
+            }
+        } catch (error) {
+            console.error('Error checking auth status:', error);
+            window.location.replace('/login.html');
+        }
+    };
+
+    // Logout function
+    async function handleLogout() {
+        try {
+            const button = document.querySelector('.nav-button.logout');
+            button.disabled = true;
+            button.textContent = 'Logging out...';
+
+            const response = await fetch('/api/logout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                window.location.replace('/login.html');
+            } else {
+                console.error('Logout failed');
+                button.disabled = false;
+                button.textContent = 'Logout';
+                alert('Failed to logout. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error during logout:', error);
+            const button = document.querySelector('.nav-button.logout');
+            button.disabled = false;
+            button.textContent = 'Logout';
+            alert('Failed to logout. Please try again.');
+        }
+    }
+
+    // Re-validate when coming back via back/forward cache
+    window.addEventListener('pageshow', async (event) => {
+      try {
+        if (event.persisted) {
+          window.location.reload();
+          return;
+        }
+        const response = await fetch('/api/check-auth', { cache: 'no-store' });
+        if (!response.ok) {
+          window.location.replace('/login.html');
+        }
+      } catch (e) {
+        window.location.replace('/login.html');
+      }
+    });
+  </script>
+</body>
+</html>
